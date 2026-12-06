@@ -52,8 +52,9 @@ version() {
 for dir in skills/*/; do
   nombre=$(basename "$dir")
   # synced/ son las skills de claude.ai que Claude Code sincroniza en esta carpeta dentro del
-  # contenedor: no son de este repo (están en .gitignore).
-  [ "$nombre" = synced ] && continue
+  # contenedor, y find-skills es un skill de terceros que instala npx skills: no son de este
+  # repo (están en .gitignore).
+  case "$nombre" in synced|find-skills) continue ;; esac
 
   skill="$dir/SKILL.md"
   if [ ! -f "$skill" ]; then
