@@ -1,0 +1,7 @@
+# Sin issues en blanco: las plantillas piden lo necesario para entender el aviso a la primera.
+blank_issues_enabled: false
+contact_links:
+  # Las vulnerabilidades no van en un issue público (ver SECURITY.md).
+  - name: 🔒 Reportar una vulnerabilidad
+    url: https://github.com/cbsumastre/agent-skills/security/advisories/new
+    about: De forma privada, con el aviso privado de vulnerabilidades de GitHub.

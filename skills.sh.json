@@ -1,0 +1,16 @@
+{
+  "$schema": "https://skills.sh/schemas/skills.sh.schema.json",
+  "notGrouped": "bottom",
+  "groupings": [
+    {
+      "title": "Entorno de proyecto",
+      "description": "Montar y mantener el entorno de trabajo: devcontainer, agentes de código, MCPs y servicios.",
+      "skills": ["configurar-entorno-desarrollo"]
+    },
+    {
+      "title": "Planificar y construir",
+      "description": "Decidir cómo abordar un proyecto y construirlo por rebanadas, con decisiones documentadas.",
+      "skills": ["planificar-proyecto", "implementar-plan"]
+    }
+  ]
+}

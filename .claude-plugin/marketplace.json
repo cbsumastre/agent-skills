@@ -1,0 +1,37 @@
+{
+  "name": "cbsumastre",
+  "description": "Skills en español para agentes de código: entornos de proyecto, devcontainers y más",
+  "owner": {
+    "name": "cbsumastre",
+    "url": "https://github.com/cbsumastre"
+  },
+  "plugins": [
+    {
+      "name": "configurar-entorno-desarrollo",
+      "source": "./",
+      "skills": ["./skills/configurar-entorno-desarrollo"],
+      "description": "Crea y mantiene el entorno de un proyecto para VS Code (devcontainer, agentes de código, MCPs, servicios y skills extra) y prepara el repo para publicarlo en GitHub",
+      "license": "MIT",
+      "category": "development",
+      "keywords": ["devcontainer", "vscode", "agents", "español"]
+    },
+    {
+      "name": "planificar-proyecto",
+      "source": "./",
+      "skills": ["./skills/planificar-proyecto"],
+      "description": "Decide cómo abordar una app o funcionalidad y lo deja en plan/: mapa de historias, esqueleto andante, rebanadas verticales, ADRs, apetito y tareas",
+      "license": "MIT",
+      "category": "development",
+      "keywords": ["planificación", "adr", "story-mapping", "shape-up", "español"]
+    },
+    {
+      "name": "implementar-plan",
+      "source": "./",
+      "skills": ["./skills/implementar-plan"],
+      "description": "Implementa tarea a tarea la rebanada en curso de plan/, verificando cada tarea y parando para que el usuario revise y haga el commit",
+      "license": "MIT",
+      "category": "development",
+      "keywords": ["implementación", "plan", "tareas", "español"]
+    }
+  ]
+}

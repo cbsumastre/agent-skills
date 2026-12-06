@@ -1,0 +1,22 @@
+name: 💡 Idea o skill nuevo
+description: Una mejora para un skill existente o un skill que falta.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: Qué propones
+      description: Qué cambiarías o qué haría el skill nuevo, y en qué situaciones se usaría.
+    validations:
+      required: true
+  - type: textarea
+    id: porque
+    attributes:
+      label: Por qué
+      description: Qué problema resuelve o qué repites a tus agentes que esto evitaría.
+  - type: checkboxes
+    id: pr
+    attributes:
+      label: Colaboración
+      options:
+        - label: Me gustaría preparar yo el pull request si la idea encaja.

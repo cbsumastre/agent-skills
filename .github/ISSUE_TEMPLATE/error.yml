@@ -1,0 +1,43 @@
+name: 🐛 Error
+description: Un skill no hace lo que debería o genera algo que no funciona.
+labels: [bug]
+body:
+  - type: dropdown
+    id: skill
+    attributes:
+      label: Skill
+      # Añade aquí cada skill nuevo.
+      options:
+        - configurar-entorno-desarrollo
+        - planificar-proyecto
+        - implementar-plan
+        - Otro / el repo en general
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Versión del skill
+      description: El campo metadata.version de su SKILL.md.
+      placeholder: "2.1"
+  - type: input
+    id: agente
+    attributes:
+      label: Agente y sistema
+      placeholder: Claude Code 2.x en macOS
+    validations:
+      required: true
+  - type: textarea
+    id: que-paso
+    attributes:
+      label: Qué pasó
+      description: Qué le pediste al agente, qué hizo y qué esperabas. Pega los errores como texto.
+    validations:
+      required: true
+  - type: textarea
+    id: reproducir
+    attributes:
+      label: Cómo reproducirlo
+      placeholder: |
+        1. En una carpeta vacía, pedir "empezamos proyecto con Vue y Postgres"
+        2. …

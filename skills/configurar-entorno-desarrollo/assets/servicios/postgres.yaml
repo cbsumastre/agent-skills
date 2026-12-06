@@ -1,0 +1,23 @@
+# Fragmento de .devcontainer/docker-compose.yaml (references/servicios.md).
+# Las líneas a partir de "postgres:" van en services: en lugar de "# {{SERVICIOS}}", con esta
+# misma sangría, y su volumen va en volumes: en lugar de "# {{VOLUMENES_SERVICIOS}}":
+#   postgres-data:
+#     name: "{{NOMBRE}}_postgres-data"
+# El nombre fijo con "_" es el que daba Docker a este volumen en los entornos anteriores a compose:
+# así se conservan los datos al migrar, se llame como se llame el proyecto compose.
+  postgres:
+    image: postgres:{{VERSION_POSTGRES}}-alpine
+    environment:
+      POSTGRES_DB: "{{NOMBRE_BD}}"
+      POSTGRES_USER: dev
+      POSTGRES_PASSWORD: dev
+    volumes:
+      # Desde Postgres 18 los datos van en un subdirectorio por versión dentro de /var/lib/postgresql
+      - postgres-data:/var/lib/postgresql
+    # Sin "ports:": el contenedor dev lo ve en postgres:5432. Para usarlo desde el anfitrión (un
+    # cliente gráfico), VS Code lo reenvía con "forwardPorts": ["postgres:5432"] en devcontainer.json.
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dev -d {{NOMBRE_BD}}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10

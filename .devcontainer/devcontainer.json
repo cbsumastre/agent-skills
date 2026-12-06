@@ -1,0 +1,73 @@
+{
+  "name": "agent-skills",
+  "build": {
+    "dockerfile": "Dockerfile"
+  },
+  "workspaceMount": "source=${localWorkspaceFolder},target=/workspace,type=bind,consistency=cached",
+  "workspaceFolder": "/workspace",
+  "remoteUser": "vscode",
+  // Red del anfitrión, como en el resto de proyectos
+  "runArgs": ["--network=host"],
+  "mounts": [
+    // Login y config de Claude Code entre reconstrucciones.
+    // Conserva el nombre de antes del renombrado a agent-skills para no perder el login.
+    "source=claude-skills-claude-config,target=/home/vscode/.claude,type=volume",
+    // Login de GitHub CLI (gh auth login) entre reconstrucciones
+    "source=agent-skills-gh-config,target=/home/vscode/.config/gh,type=volume",
+    // Los skills del repo, montados como skills personales de Claude dentro del contenedor:
+    // lo que se edita en skills/ es lo que usa Claude al momento, desde cualquier carpeta.
+    "source=${localWorkspaceFolder}/skills,target=/home/vscode/.claude/skills,type=bind",
+    // Y en la ruta común de Agent Skills, que leen opencode y Codex.
+    "source=${localWorkspaceFolder}/skills,target=/home/vscode/.agents/skills,type=bind",
+    // opencode v2: login, sesiones (opencode.db) y config viven en el anfitrión, en ~/.opencode-devcontainer/,
+    // así sobreviven a reconstruir el contenedor (e incluso a borrar volúmenes de Docker)
+    "source=${localEnv:HOME}/.opencode-devcontainer/config,target=/home/vscode/.config/opencode,type=bind",
+    "source=${localEnv:HOME}/.opencode-devcontainer/data,target=/home/vscode/.local/share/opencode,type=bind",
+    "source=${localEnv:HOME}/.opencode-devcontainer/state,target=/home/vscode/.local/state/opencode,type=bind"
+  ],
+  // Se ejecuta en el anfitrión: un bind mount falla si la carpeta de origen no existe
+  "initializeCommand": "mkdir -p \"$HOME/.opencode-devcontainer/config\" \"$HOME/.opencode-devcontainer/data\" \"$HOME/.opencode-devcontainer/state\"",
+  "features": {
+    "ghcr.io/devcontainers/features/common-utils:2": {
+      "username": "vscode",
+      "installZsh": false,
+      "installOhMyZsh": false
+    },
+    "ghcr.io/devcontainers/features/node:1": {
+      "version": "24"
+    },
+    // Monta el socket de Docker del anfitrión e instala el CLI y docker compose
+    "ghcr.io/devcontainers/features/docker-outside-of-docker:1": {},
+    // GitHub CLI (gh): PRs, issues y releases desde el terminal y desde los agentes
+    "ghcr.io/devcontainers/features/github-cli:1": {},
+    "ghcr.io/anthropics/devcontainer-features/claude-code:1": {}
+  },
+  // common-utils primero: crea el usuario vscode que usan las demás
+  "overrideFeatureInstallOrder": [
+    "ghcr.io/devcontainers/features/common-utils",
+    "ghcr.io/devcontainers/features/node"
+  ],
+  "containerEnv": {
+    // Guarda ~/.claude.json dentro del volumen de arriba: sin esto se pierde al reconstruir
+    "CLAUDE_CONFIG_DIR": "/home/vscode/.claude"
+  },
+  // Con --network=host el reenvío automático de puertos sobra
+  "otherPortsAttributes": { "onAutoForward": "ignore" },
+  "customizations": {
+    "vscode": {
+      "settings": {
+        "remote.autoForwardPorts": false
+      },
+      "extensions": [
+        "DavidAnson.vscode-markdownlint",
+        "redhat.vscode-yaml",
+        "ms-azuretools.vscode-containers",
+        "timonwong.shellcheck",
+        "anthropic.claude-code",
+        "growthjack.claude-code-usage",
+        "cbsumastre-es.tidy-tint"
+      ]
+    }
+  },
+  "postCreateCommand": "bash .devcontainer/post-create.sh"
+}

@@ -1,0 +1,8 @@
+pruebas/
+.claude/settings.local.json
+.DS_Store
+*.log
+*.skill
+skills/.trash/
+skills/synced/
+tmp/

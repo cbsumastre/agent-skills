@@ -1,0 +1,50 @@
+{
+  "name": "{{NOMBRE}}",
+  // El contenedor se define en docker-compose.yaml (servicio "dev"), junto a los servicios del
+  // proyecto: sin red del anfitrión ni socket de Docker (el porqué, en el propio docker-compose.yaml).
+  "dockerComposeFile": "docker-compose.yaml",
+  "service": "dev",
+  "workspaceFolder": "/workspace",
+  // Al cerrar la ventana se paran el contenedor y los servicios (el valor por defecto con compose;
+  // explícito para que se vea).
+  "shutdownAction": "stopCompose",
+  "remoteUser": "vscode",
+  // {{INITIALIZE_COMMAND}}
+  "features": {
+    "ghcr.io/devcontainers/features/common-utils:2": {
+      "username": "vscode",
+      "installZsh": false,
+      "installOhMyZsh": false
+    },
+    // {{FEATURES_DEL_STACK}}
+    // LTS actual, de scripts/versiones.sh
+    "ghcr.io/devcontainers/features/node:1": {
+      "version": "{{VERSION_NODE}}"
+    },
+    // GitHub CLI (gh): PRs, issues y releases desde el terminal y desde los agentes
+    "ghcr.io/devcontainers/features/github-cli:1": {},
+    "ghcr.io/anthropics/devcontainer-features/claude-code:1": {}
+  },
+  // common-utils primero: crea el usuario vscode que usan las demás
+  "overrideFeatureInstallOrder": [
+    "ghcr.io/devcontainers/features/common-utils",
+    // {{ORDEN_DEL_STACK}}
+    "ghcr.io/devcontainers/features/node"
+  ],
+  // Los puertos de la app (Vite, Spring…) los reenvía VS Code automáticamente al detectarlos, en
+  // Linux y en macOS. Aquí solo van los de los servicios que se quieran usar desde el anfitrión.
+  // {{FORWARD_PORTS}}
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        // {{EXTENSIONES_DEL_STACK}}
+        "anthropic.claude-code",
+        // Uso y límites de Claude Code en la barra de estado. Solo si el usuario la quiere (preferencias).
+        "growthjack.claude-code-usage",
+        // Tidy Tint: color del proyecto (.vscode/settings.json). Solo si el usuario la quiere (preferencias).
+        "cbsumastre-es.tidy-tint"
+      ]
+    }
+  },
+  "postCreateCommand": "bash .devcontainer/post-create.sh"
+}

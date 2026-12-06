@@ -1,0 +1,63 @@
+# Contenedor de desarrollo ("dev") y servicios del proyecto (Postgres, Redis…).
+# Lo levanta VS Code con "Reopen in Container" a partir de devcontainer.json: no hace falta
+# "docker compose up". Al cerrar la ventana se paran todos (shutdownAction: stopCompose).
+#
+# Por qué compose y no un devcontainer con --network=host y el socket de Docker del anfitrión:
+# - Los servicios se ven por su nombre en la red del proyecto (postgres:5432), igual en Linux y en
+#   macOS. Con --network=host, en Docker Desktop "localhost" es la máquina virtual de Docker, no el Mac.
+# - El contenedor no tiene el socket de Docker: con él, cualquier agente podría actuar como root en la
+#   máquina anfitriona. Si un proyecto necesita Docker dentro, se añade aparte y con aviso
+#   (references/devcontainer.md, "Docker dentro del contenedor").
+#
+# Nombre del proyecto compose fijo: los volúmenes no dependen del nombre de la carpeta.
+name: "{{NOMBRE}}"
+
+services:
+  dev:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    # Mantiene vivo el contenedor: VS Code se conecta a él y ejecuta lo demás.
+    command: sleep infinity
+    volumes:
+      # El proyecto (la carpeta padre de .devcontainer/)
+      - ..:/workspace:cached
+      # {{MONTAJES_DEL_STACK}}
+      # {{VOLUMENES_AGENTES}}
+      # Login y config de Claude Code entre reconstrucciones
+      - claude-config:/home/vscode/.claude
+      # Login de GitHub CLI (gh auth login) entre reconstrucciones
+      - gh-config:/home/vscode/.config/gh
+      # opencode: login, config, sesiones (opencode.db) y estado, por proyecto y entre reconstrucciones
+      - opencode-config:/home/vscode/.config/opencode
+      - opencode-data:/home/vscode/.local/share/opencode
+      - opencode-state:/home/vscode/.local/state/opencode
+    environment:
+      # {{ENV_AGENTES}}
+      # Sin esto, ~/.claude.json (cuenta, MCPs personales, confianza por proyecto) queda fuera del
+      # volumen de arriba y se pierde al reconstruir: habría que repetir el onboarding cada vez.
+      CLAUDE_CONFIG_DIR: /home/vscode/.claude
+      # {{VARIABLES}}
+    # Lo que corre en el anfitrión (Ollama…) se alcanza en host.docker.internal. Docker Desktop ya
+    # define ese nombre; en Linux hace falta esta línea.
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  # {{SERVICIOS}}
+
+volumes:
+  # "name:" fija el nombre real del volumen (<proyecto>-claude-config…). Es el mismo que usaban los
+  # entornos anteriores a compose para Claude Code, gh y los agentes opcionales: así sus logins
+  # sobreviven a la migración. Uno por proyecto: cada proyecto tiene sus propias sesiones.
+  claude-config:
+    name: "{{NOMBRE}}-claude-config"
+  gh-config:
+    name: "{{NOMBRE}}-gh-config"
+  opencode-config:
+    name: "{{NOMBRE}}-opencode-config"
+  opencode-data:
+    name: "{{NOMBRE}}-opencode-data"
+  opencode-state:
+    name: "{{NOMBRE}}-opencode-state"
+  # {{VOLUMENES_AGENTES_DECLARADOS}}
+  # {{VOLUMENES_SERVICIOS}}

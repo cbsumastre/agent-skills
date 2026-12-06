@@ -1,0 +1,90 @@
+# Valida los skills en cada push y PR, y publica una release por cada skill cuya versión haya cambiado.
+#
+# Cada skill se versiona por separado con metadata.version en su SKILL.md. Al llegar a main una
+# versión que aún no tiene etiqueta, se crea la etiqueta <skill>/v<versión> y una release con un
+# zip del skill (sirve para subirlo a claude.ai o instalarlo a mano). Etiquetas por skill y no
+# globales porque cada skill avanza a su ritmo.
+#
+# skills.sh y el marketplace de Claude Code no necesitan ningún paso: leen el repo directamente.
+
+name: Publicar skills
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  validar:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - run: bash scripts/validar-skills.sh
+        env:
+          # El script no hace nada si el repo es privado.
+          REPO_PRIVADO: ${{ github.event.repository.private }}
+
+  # Rellena las plantillas de configurar-entorno-desarrollo para varias combinaciones y construye cada devcontainer.
+  # Detecta errores en las plantillas y en las versiones (una feature o un paquete que ya no existe);
+  # lo que genera el agente al combinarlas se prueba a mano con scripts/probar-devcontainer.sh.
+  devcontainer:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        combinacion: [base, servicios, java]
+    steps:
+      - uses: actions/checkout@v7
+      - run: bash scripts/rellenar-plantillas.sh ${{ matrix.combinacion }} pruebas/ci-${{ matrix.combinacion }}
+      - run: bash scripts/probar-devcontainer.sh pruebas/ci-${{ matrix.combinacion }}
+
+  publicar:
+    needs: [validar, devcontainer]
+    # Ni releases ni etiquetas mientras el repo sea privado.
+    if: github.event_name != 'pull_request' && !github.event.repository.private
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # crear etiquetas y releases
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # historial y etiquetas completos, para las notas de la release
+
+      - name: Crear releases de las versiones nuevas
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for dir in skills/*/; do
+            nombre=$(basename "$dir")
+            [ -f "$dir/SKILL.md" ] || continue
+            version=$(sed -n '2,/^---$/p' "$dir/SKILL.md" | sed -n '/^metadata:/,/^[^ ]/p' |
+              sed -n 's/^  version: *//p' | head -1 | sed 's/^"\(.*\)"$/\1/')
+            etiqueta="$nombre/v$version"
+
+            if git rev-parse -q --verify "refs/tags/$etiqueta" >/dev/null; then
+              # Cambios en el skill desde su última release sin subir la versión: no se publican.
+              if ! git diff --quiet "$etiqueta" HEAD -- "$dir"; then
+                echo "::warning::$nombre tiene cambios desde $etiqueta: sube metadata.version para publicarlos"
+              else
+                echo "$etiqueta ya publicada"
+              fi
+              continue
+            fi
+
+            # Notas: commits que tocan el skill desde su release anterior (o todos, si es la primera).
+            anterior=$(git tag -l "$nombre/v*" --sort=-v:refname | head -1)
+            rango=${anterior:+$anterior..}HEAD
+            git log --format='- %s' "$rango" -- "$dir" > notas.md
+
+            # El zip lleva la carpeta del skill en la raíz, que es lo que espera claude.ai.
+            (cd skills && zip -rq "../$nombre-$version.zip" "$nombre" -x '*.DS_Store')
+
+            gh release create "$etiqueta" "$nombre-$version.zip" \
+              --target "$GITHUB_SHA" --title "$nombre v$version" --notes-file notas.md
+            echo "Publicada $etiqueta"
+          done

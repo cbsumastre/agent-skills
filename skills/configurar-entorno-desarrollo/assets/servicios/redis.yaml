@@ -1,0 +1,18 @@
+# Fragmento de .devcontainer/docker-compose.yaml (references/servicios.md).
+# Las líneas a partir de "redis:" van en services: en lugar de "# {{SERVICIOS}}", con esta
+# misma sangría, y su volumen va en volumes: en lugar de "# {{VOLUMENES_SERVICIOS}}":
+#   redis-data:
+#     name: "{{NOMBRE}}_redis-data"
+# El nombre fijo con "_" es el que daba Docker a este volumen en los entornos anteriores a compose:
+# así se conservan los datos al migrar, se llame como se llame el proyecto compose.
+  redis:
+    image: redis:{{VERSION_REDIS}}-alpine
+    volumes:
+      - redis-data:/data
+    # Sin "ports:": el contenedor dev lo ve en redis:6379. Desde el anfitrión, con
+    # "forwardPorts": ["redis:6379"] en devcontainer.json.
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
