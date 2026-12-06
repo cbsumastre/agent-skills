@@ -5,4 +5,5 @@ pruebas/
 *.skill
 skills/.trash/
 skills/synced/
+skills/find-skills/
 tmp/
